@@ -1,0 +1,9 @@
+# AirAttn: Sum-Only Over-the-Air Attention for Private and Scalable Edge LLM Inference
+# Author: Huang Zhen
+# Last modified: 2026-11-25
+__pycache__/
+weights/
+data/
+runs/
+paper_tools/figures/
+paper_tools/out/

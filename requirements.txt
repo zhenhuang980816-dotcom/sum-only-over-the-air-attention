@@ -1,0 +1,18 @@
+# AirAttn: Sum-Only Over-the-Air Attention for Private and Scalable Edge LLM Inference
+# Author: Huang Zhen
+# Last modified: 2026-11-25
+# Versions of the runs of the paper (Python 3.10). They used PyTorch 2.4.0a0 of the NVIDIA NGC PyTorch container 24.06;
+# torch==2.4.0 is the closest public release. Install the wheel of your CUDA version first, e.g.
+#   pip install torch==2.4.0 --index-url https://download.pytorch.org/whl/cu121
+torch==2.4.0
+numpy==1.24.4
+scipy==1.13.1
+tokenizers==0.20.3
+safetensors==0.4.5
+huggingface_hub==0.26.5
+# data conversion (scripts/prepare_data.py)
+pyarrow
+# tests (tests/test_model.py compares the Qwen2 forward with transformers)
+transformers==4.46.3
+# figures (paper_tools/figures.py); the figures of the paper were drawn with Matplotlib 3.10.9
+matplotlib==3.10.9

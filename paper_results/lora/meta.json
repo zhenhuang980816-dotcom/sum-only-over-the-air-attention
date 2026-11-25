@@ -1,0 +1,23 @@
+{
+ "r": 16,
+ "alpha": 32.0,
+ "lr": 0.0002,
+ "accum": 8,
+ "max_tokens": 4096,
+ "n_train": 7301,
+ "world": 3,
+ "targets": [
+  "wq",
+  "wk",
+  "wv",
+  "wo",
+  "wg",
+  "wu",
+  "wd"
+ ],
+ "train_N": [
+  2,
+  5,
+  10
+ ]
+}
