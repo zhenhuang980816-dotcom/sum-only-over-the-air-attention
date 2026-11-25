@@ -1,7 +1,8 @@
 # AirAttn: Sum-Only Over-the-Air Attention for Private and Scalable Edge LLM Inference
 # Author: Huang Zhen
 # Last modified: 2026-11-25
-"""Tests of the latency model (eq. (26) and eq. (27)), the answer F1, the bootstrap and the record files (CPU).
+"""Tests of the latency model (eq. (26) and eq. (27)), the answer F1, the bootstrap, the record files and the head
+selection of Table I (CPU).
 
   python -m unittest discover -s tests -v
 """
@@ -11,9 +12,12 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import torch
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from airattn import latency as LAT  # noqa: E402
+from airattn.calibration import best_heads  # noqa: E402
 from airattn.metrics import score  # noqa: E402
 from airattn.records import load_records, load_shards, write_records  # noqa: E402
 from airattn.stats import boot2, boot_diff, by_ds, macro, select_temperature  # noqa: E402
@@ -123,6 +127,15 @@ class Records(unittest.TestCase):
             self.assertEqual(len({r["id"] for r in recs}), len(recs), p.name)
             for r in recs:
                 self.assertTrue({"id", "dataset", "answers", "pred", "f1"} <= set(r), p.name)
+
+
+class HeadSelection(unittest.TestCase):
+    def test_ties_at_the_16th_place(self):
+        hits = torch.zeros(28 * 28)                                         # counts of the (layer, head) pairs
+        above = [783, 2, 601, 5, 419, 111, 0, 230, 140, 88, 529, 66, 720, 1]
+        hits[above] = torch.arange(30.0, 16.0, -1.0)                        # 14 pairs above the 16th place
+        hits[[626, 312, 40, 521, 16]] = 10.0                                # five pairs tie for the last two places
+        self.assertEqual(best_heads(hits.view(28, 28)).tolist(), above + [16, 40])
 
 
 if __name__ == "__main__":

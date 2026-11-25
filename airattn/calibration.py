@@ -22,6 +22,12 @@ def auc(pos, neg):
     return ((pos[:, None] > neg[None]).float().mean() + 0.5 * (pos[:, None] == neg[None]).float().mean()).item()
 
 
+def best_heads(hits, k=16):
+    """indices into hits.flatten() of the k (layer, head) pairs with the most hits; pairs with equal counts: lower
+    index first"""
+    return torch.argsort(-hits.flatten(), stable=True)[:k]
+
+
 def identification(recs):
     """Table I for one N. A server that sees per-device statistics scores device n by its average share
     softmax_n(ln) of the device mass over the rounds, layers and heads of an answer; the stronger attack uses the 16
@@ -53,7 +59,7 @@ def identification(recs):
         g = torch.zeros(N, dtype=torch.bool)
         g[list(set(use[i]["gold_dev"]))] = True
         hits += g[feats[i].argmax(-1)].float()
-    best = hits.flatten().topk(16).indices          # pairs with equal counts at the 16th place: order of torch.topk
+    best = best_heads(hits)                         # pairs with equal counts: lower index first
     th, tp, tn, rnd_te = 0.0, [], [], 0.0
     for i in te:
         sc = feats[i].flatten(0, 1)[best].mean(0)
